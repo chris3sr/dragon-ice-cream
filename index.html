@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Dragon Ice Cream</title>
+    <!-- Always set: Safari on iPad says it is a Mac, so checking for "iPad" misses it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#8fd0ff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Dragon Ice">
+    <link rel="apple-touch-icon" href="TemplateData/icons/icon-180.png">
+    <link rel="icon" type="image/png" href="TemplateData/icons/icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <img src="TemplateData/icons/icon-512.png" alt="">
+        <div id="bar"><div id="bar-full"></div></div>
+      </div>
+      <div id="message"></div>
+    </div>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("ServiceWorker.js").catch(function (e) { console.warn("No offline mode: " + e); });
+        });
+      }
+
+      // Stop Safari from zooming, scrolling or selecting while small hands are playing.
+      ["gesturestart", "gesturechange", "dblclick", "contextmenu"].forEach(function (name) {
+        document.addEventListener(name, function (e) { e.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#loading");
+      var barFull = document.querySelector("#bar-full");
+      var message = document.querySelector("#message");
+
+      function showMessage(text, type) {
+        console[type === "error" ? "error" : "warn"](text);
+        if (type !== "error") return;
+        message.textContent = text;
+        message.style.display = "block";
+      }
+
+      // The version makes every build a new address, so old and new files never mix.
+      var buildUrl = "Build";
+      var version = "?v=" + encodeURIComponent("20261220.145236");
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGL.data.unityweb" + version,
+        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb" + version,
+        codeUrl: buildUrl + "/WebGL.wasm.unityweb" + version,
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Dragon Ice Cream",
+        productVersion: "20261220.145236",
+        showBanner: showMessage,
+        // Full retina is four times the pixels. This keeps older iPads smooth.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+      };
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/WebGL.loader.js" + version;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          barFull.style.width = 100 * progress + "%";
+        }).then(function () {
+          loading.style.display = "none";
+        }).catch(function (e) { showMessage(String(e), "error"); });
+      };
+      script.onerror = function () { showMessage("The game could not be loaded. Check the internet connection.", "error"); };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

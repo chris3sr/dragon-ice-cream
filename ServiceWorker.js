@@ -2,7 +2,7 @@
 // Addresses in Build/ carry the build version, so a new build means new addresses:
 // those are served from the cache. Everything else is fetched fresh when online.
 const cacheName = "dragon-ice-cream";
-const version = "?v=" + encodeURIComponent("20261220.172234");
+const version = "?v=" + encodeURIComponent("20261223.145928");
 const buildFiles = [
   "Build/WebGL.loader.js",
   "Build/WebGL.framework.js.unityweb",
